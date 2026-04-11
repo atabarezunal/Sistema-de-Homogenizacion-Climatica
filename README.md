@@ -55,7 +55,7 @@ cd Sistema-de-Homogenizacion-Climatica
 
 ---
 
-## 🐳 Ejecución con Docker (Recomendado)
+## 🐳 Ejecución con Docker
 
 ### 🔹 2. Construir y levantar los contenedores
 
@@ -117,7 +117,7 @@ El proyecto utiliza variables de entorno para gestionar la configuración en dif
 
 ---
 
-## 🐳 Opción A: Con Docker (Recomendado)
+## 🐳 Opción A: Con Docker
 
 Docker orquesta automáticamente el stack completo (**Frontend**, **Backend** y **Base de Datos**). Solo necesitas un archivo en la raíz.
 
