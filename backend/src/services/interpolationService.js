@@ -202,3 +202,50 @@ function buscarDatoSiguiente(datos, fechaObjetivo, variable) {
   
   return null;
 }
+
+/**
+ * Determina el valor para una variable en un timestamp cincominutal
+ * Aplica las reglas de interpolación definidas
+ * @param {Array} datos - Datos originales
+ * @param {Date} fechaObjetivo - Fecha cincominutal
+ * @param {string} variable - Nombre de la variable
+ * @returns {Object} - { valor, metodo }
+ */
+function calcularValorVariable(datos, fechaObjetivo, variable) {
+  const datoAnterior = buscarDatoAnterior(datos, fechaObjetivo, variable);
+  const datoSiguiente = buscarDatoSiguiente(datos, fechaObjetivo, variable);
+  
+  // Caso 1: Ambos datos disponibles y dentro de 5 minutos = Interpolación
+  if (datoAnterior && datoSiguiente && 
+      datoAnterior.diferencia < CINCO_MINUTOS_MS && 
+      datoSiguiente.diferencia < CINCO_MINUTOS_MS) {
+    
+    // Si ambos son el mismo dato
+    if (datoAnterior.fecha.getTime() === datoSiguiente.fecha.getTime()) {
+      return { valor: datoAnterior.valor, metodo: 'original' };
+    }
+    
+    const valorInterpolado = interpolarLineal(
+      datoAnterior.valor,
+      datoSiguiente.valor,
+      datoAnterior.fecha,
+      datoSiguiente.fecha,
+      fechaObjetivo
+    );
+    
+    return { valor: valorInterpolado, metodo: 'interpolacion' };
+  }
+  
+  // Caso 2: Solo dato anterior disponible y cercano (< 2.5 min)
+  if (datoAnterior && datoAnterior.diferencia < DOS_Y_MEDIO_MINUTOS_MS) {
+    return { valor: datoAnterior.valor, metodo: 'dato_anterior' };
+  }
+  
+  // Caso 3: Solo dato siguiente disponible y cercano (< 2.5 min)
+  if (datoSiguiente && datoSiguiente.diferencia < DOS_Y_MEDIO_MINUTOS_MS) {
+    return { valor: datoSiguiente.valor, metodo: 'dato_siguiente' };
+  }
+  
+  // Caso 4: No hay datos suficientemente cercanos -> ND
+  return { valor: 'ND', metodo: 'nd' };
+}
