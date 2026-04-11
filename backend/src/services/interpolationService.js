@@ -94,3 +94,36 @@ function generarTimestampsCincominutales(fechaInicio, fechaFin) {
   
   return timestamps;
 }
+
+/**
+ * Calcula la diferencia en milisegundos entre dos fechas
+ * @param {Date} fecha1 
+ * @param {Date} fecha2 
+ * @returns {number}
+ */
+function diferenciaMs(fecha1, fecha2) {
+  return Math.abs(fecha1.getTime() - fecha2.getTime());
+}
+
+/**
+ * Realiza interpolación lineal entre dos valores
+ * @param {number} v1 - Valor anterior
+ * @param {number} v2 - Valor siguiente
+ * @param {Date} t1 - Tiempo del valor anterior
+ * @param {Date} t2 - Tiempo del valor siguiente
+ * @param {Date} t - Tiempo objetivo
+ * @returns {number} - Valor interpolado
+ */
+function interpolarLineal(v1, v2, t1, t2, t) {
+  const t1Ms = t1.getTime();
+  const t2Ms = t2.getTime();
+  const tMs = t.getTime();
+  
+  if (t2Ms === t1Ms) return v1;
+  
+  const resultado = v1 + (v2 - v1) * (tMs - t1Ms) / (t2Ms - t1Ms);
+  
+  // Redondear a 2 decimales
+  return Math.round(resultado * 100) / 100;
+}
+
