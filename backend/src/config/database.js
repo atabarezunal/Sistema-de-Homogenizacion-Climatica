@@ -2,6 +2,10 @@
 
 import mongoose from 'mongoose';
 
+/**
+ * Conecta a la base de datos MongoDB
+ * @returns {Promise<void>}
+ */ 
 const connectDB = async () => {
   try {
     const mongoURI = process.env.MONGODB_URI;
@@ -13,7 +17,7 @@ const connectDB = async () => {
       autoIndex: true,
     };
 
-    const conn = mongoose.connect(mongoURI, options);
+    const conn = await mongoose.connect(mongoURI, options);
 
     console.log(`[MongoDB] Conectado exitosamente: ${conn.connection.host}`);
 
