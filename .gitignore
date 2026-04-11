@@ -1,0 +1,30 @@
+# Node
+node_modules/
+
+# Env files (TODOS)
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+dist/
+build/
+
+# Vite
+frontend/node_modules/
+frontend/dist/
+
+# Backend
+backend/node_modules/
+
+# Mongo
+*.log
