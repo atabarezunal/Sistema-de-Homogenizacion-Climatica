@@ -53,3 +53,44 @@ export function parsearFecha(fechaStr) {
   return new Date(fechaStr);
 }
 
+/**
+ * Redondea una fecha al intervalo de 5 minutos más cercano (hacia abajo)
+ * @param {Date} fecha - Fecha a redondear
+ * @returns {Date} - Fecha redondeada
+ */
+function redondearACincoMinutos(fecha) {
+  const minutos = fecha.getMinutes();
+  const minutosRedondeados = Math.floor(minutos / 5) * 5;
+  
+  const fechaRedondeada = new Date(fecha);
+  fechaRedondeada.setMinutes(minutosRedondeados);
+  fechaRedondeada.setSeconds(0);
+  fechaRedondeada.setMilliseconds(0);
+  
+  return fechaRedondeada;
+}
+
+/**
+ * Genera todos los timestamps cincominutales entre dos fechas
+ * @param {Date} fechaInicio - Fecha de inicio
+ * @param {Date} fechaFin - Fecha de fin
+ * @returns {Date[]} - Array de fechas cincominutales
+ */
+function generarTimestampsCincominutales(fechaInicio, fechaFin) {
+  const timestamps = [];
+  const inicio = redondearACincoMinutos(fechaInicio);
+  const fin = redondearACincoMinutos(fechaFin);
+  
+  // Añadir 5 minutos al inicio si está antes de la fecha de inicio
+  let current = new Date(inicio);
+  if (current < fechaInicio) {
+    current = new Date(current.getTime() + CINCO_MINUTOS_MS);
+  }
+  
+  while (current <= fin) {
+    timestamps.push(new Date(current));
+    current = new Date(current.getTime() + CINCO_MINUTOS_MS);
+  }
+  
+  return timestamps;
+}
