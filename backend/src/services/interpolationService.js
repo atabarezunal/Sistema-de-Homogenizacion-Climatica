@@ -249,3 +249,89 @@ function calcularValorVariable(datos, fechaObjetivo, variable) {
   // Caso 4: No hay datos suficientemente cercanos -> ND
   return { valor: 'ND', metodo: 'nd' };
 }
+
+/**
+ * Obtiene la direccion rosa de los vientos basada en el angulo
+ * @param {number} angulo - angulo en grados
+ * @returns {string} - Dirección (N, NE, E, SE, S, SW, W, NW)
+ */
+function obtenerDireccionRosa(angulo) {
+  if (angulo === 'ND' || angulo === undefined || angulo === null) return 'ND';
+  
+  // Normalizar ángulo a 0-360
+  angulo = ((angulo % 360) + 360) % 360;
+  
+  const direcciones = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const indice = Math.round(angulo / 45) % 8;
+  
+  return direcciones[indice];
+}
+
+/**
+ * Funcion principal de homogenizacion
+ * Convierte datos con timestamps irregulares a intervalos de 5 minutos
+ * @param {Array} datosOriginales - Array de registros climáticos
+ * @returns {Object} - { datosProcesados, estadisticas }
+ */
+export function homogenizarDatos(datosOriginales) {
+  const tiempoInicio = Date.now();
+  
+  // Validar entrada
+  if (!Array.isArray(datosOriginales) || datosOriginales.length === 0) {
+    throw new Error('Los datos originales deben ser un array no vacío');
+  }
+  
+  // Parsear fechas y ordenar por fecha
+  const datosParseados = datosOriginales.map(dato => ({
+    ...dato,
+    fecha: parsearFecha(dato.fecha),
+  })).sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
+  
+  // Obtener rango de fechas
+  const fechaInicio = datosParseados[0].fecha;
+  const fechaFin = datosParseados[datosParseados.length - 1].fecha;
+  
+  // Generar timestamps cincominutales
+  const timestampsCincominutales = generarTimestampsCincominutales(fechaInicio, fechaFin);
+  
+  // Estadisticas
+  let registrosInterpolados = 0;
+  let registrosND = 0;
+  
+  // Procesar cada timestamp cincominutal
+  const datosProcesados = timestampsCincominutales.map(fechaObjetivo => {
+    const registro = { fecha: fechaObjetivo };
+    let metodoUsado = 'nd';
+    
+    // Procesar cada variable numerica
+    for (const variable of VARIABLES_NUMERICAS) {
+      const resultado = calcularValorVariable(datosParseados, fechaObjetivo, variable);
+      registro[variable] = resultado.valor;
+    }
+    // Calcular direccion rosa basada en la direccion del viento interpolada
+    registro.dir_rosa = obtenerDireccionRosa(registro.dir_viento);
+    registro.metodoAplicado = metodoUsado;
+    
+    return registro;
+  });
+
+  const tiempoFin = Date.now();
+
+  return {
+    datosProcesados: [...datosProcesados], 
+    estadisticas: {
+      totalRegistrosOriginales: datosOriginales.length,
+      totalRegistrosProcesados: datosProcesados.length,
+      registrosInterpolados: Math.round(registrosInterpolados / VARIABLES_NUMERICAS.length), 
+      registrosND: Math.ceil(registrosND / VARIABLES_NUMERICAS.length), 
+      tiempoProcesamiento: new Date().getTime() - tiempoInicio,
+    },
+  };
+}
+
+export default {
+  homogenizarDatos,
+  parsearFecha,
+  redondearACincoMinutos,
+  interpolarLineal,
+};
