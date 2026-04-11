@@ -111,30 +111,47 @@ npm run dev
 
 ---
 
-🔐 Configuración de Variables de Entorno
-El proyecto utiliza variables de entorno para gestionar la configuración en diferentes contextos. Se proporcionan archivos .env.example como base.
-🐳 Opción A: Con Docker (Recomendado)
-Docker orquesta automáticamente el stack completo (Frontend, Backend y Base de Datos). Solo necesitas un archivo en la raíz:
-Copia el archivo de ejemplo:
-bash
+# 🔐 Configuración de Variables de Entorno
+
+El proyecto utiliza variables de entorno para gestionar la configuración en diferentes contextos. Se proporcionan archivos `.env.example` como base.
+
+---
+
+## 🐳 Opción A: Con Docker (Recomendado)
+
+Docker orquesta automáticamente el stack completo (**Frontend**, **Backend** y **Base de Datos**). Solo necesitas un archivo en la raíz.
+
+**Copia el archivo de ejemplo:**
+
+```bash
 cp .env.example .env
+```
 
+> Docker leerá este archivo para configurar todos los servicios automáticamente.
 
-Docker leerá este archivo para configurar todos los servicios automáticamente.
-💻 Opción B: Desarrollo Local (Sin Docker)
-Debes configurar cada módulo de forma independiente creando un archivo .env en sus respectivas carpetas:
-1. Configurar Backend
-Ve a la carpeta backend/, crea su .env y define:
-ini
+---
+
+## 💻 Opción B: Desarrollo Local (Sin Docker)
+
+Debes configurar cada módulo de forma independiente creando un archivo `.env` en sus respectivas carpetas.
+
+### 1. Configurar Backend
+
+Ve a la carpeta `backend/`, crea su `.env` y define:
+
+```ini
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/climate_homogenization
 NODE_ENV=development
+```
 
+### 2. Configurar Frontend
 
-2. Configurar Frontend
-Ve a la carpeta frontend/, crea su .env y define:
-ini
+Ve a la carpeta `frontend/`, crea su `.env` y define:
+
+```ini
 VITE_API_URL=http://localhost:5000/api
+```
 
 
 ## 🔄 Flujo de la aplicación
