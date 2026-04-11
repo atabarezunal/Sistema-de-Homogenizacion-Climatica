@@ -179,6 +179,12 @@ VITE_API_URL=http://localhost:5000/api
 Desarrollado por Alejandro Tabarez Rodriguez
 
 ---
+## Link video de instalacion
+
+
+🔗https://drive.google.com/drive/folders/1OmbYX_TJafhdVM9BKZVfZnJw9yCS_yrK?usp=drive_link
+
+---
 
 ## 📄 Licencia
 
