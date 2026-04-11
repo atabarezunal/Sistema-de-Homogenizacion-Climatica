@@ -127,3 +127,78 @@ function interpolarLineal(v1, v2, t1, t2, t) {
   return Math.round(resultado * 100) / 100;
 }
 
+/**
+ * Verifica si un valor es numérico válido
+ * @param {any} valor 
+ * @returns {boolean}
+ */
+function esValorNumerico(valor) {
+  if (valor === 'ND' || valor === undefined || valor === null) return false;
+  return typeof valor === 'number' && !isNaN(valor);
+}
+
+/**
+ * Encuentra el dato anterior mas cercano dentro del intervalo
+ * @param {Array} datos - Datos originales ordenados por fecha
+ * @param {Date} fechaObjetivo - Fecha cincominutal objetivo
+ * @param {string} variable - Nombre de la variable
+ * @returns {Object|null} - { dato, diferencia } o null
+ */
+function buscarDatoAnterior(datos, fechaObjetivo, variable) {
+  const limiteInferior = new Date(fechaObjetivo.getTime() - CINCO_MINUTOS_MS);
+  
+  // Buscar el dato mas cercano que este antes o igual a la fecha objetivo
+  // y dentro del intervalo de 5 minutos anterior
+  for (let i = datos.length - 1; i >= 0; i--) {
+    const dato = datos[i];
+    const fechaDato = new Date(dato.fecha);
+    
+    if (fechaDato > fechaObjetivo) continue;
+    if (fechaDato < limiteInferior) break;
+    
+    // valor valido para la variable
+    if (esValorNumerico(dato[variable])) {
+      return {
+        dato,
+        diferencia: diferenciaMs(fechaDato, fechaObjetivo),
+        valor: dato[variable],
+        fecha: fechaDato,
+      };
+    }
+  }
+  
+  return null;
+}
+
+/**
+ * Encuentra el dato siguiente mas cercano dentro del intervalo
+ * @param {Array} datos - Datos originales ordenados por fecha
+ * @param {Date} fechaObjetivo - Fecha cincominutal objetivo
+ * @param {string} variable - Nombre de la variable a buscar
+ * @returns {Object|null} - { dato, diferencia } o null
+ */
+function buscarDatoSiguiente(datos, fechaObjetivo, variable) {
+  const limiteSuperior = new Date(fechaObjetivo.getTime() + CINCO_MINUTOS_MS);
+  
+  // Buscar el dato mas cercano que este despues de la fecha objetivo
+  // y dentro del intervalo de 5 minutos siguiente
+  for (let i = 0; i < datos.length; i++) {
+    const dato = datos[i];
+    const fechaDato = new Date(dato.fecha);
+    
+    if (fechaDato < fechaObjetivo) continue;
+    if (fechaDato > limiteSuperior) break;
+    
+    // valor valido para la variable
+    if (esValorNumerico(dato[variable])) {
+      return {
+        dato,
+        diferencia: diferenciaMs(fechaDato, fechaObjetivo),
+        valor: dato[variable],
+        fecha: fechaDato,
+      };
+    }
+  }
+  
+  return null;
+}
