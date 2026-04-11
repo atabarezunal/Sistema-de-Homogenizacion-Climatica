@@ -307,7 +307,21 @@ export function homogenizarDatos(datosOriginales) {
     for (const variable of VARIABLES_NUMERICAS) {
       const resultado = calcularValorVariable(datosParseados, fechaObjetivo, variable);
       registro[variable] = resultado.valor;
+      
+      // Actualizar el metodo usado
+      if (resultado.metodo === 'interpolacion') {
+        metodoUsado = 'interpolacion';
+      } else if (resultado.metodo !== 'nd' && metodoUsado === 'nd') {
+        metodoUsado = resultado.metodo;
+      }
+      
+      if (resultado.metodo === 'nd') {
+        registrosND++;
+      } else if (resultado.metodo === 'interpolacion') {
+        registrosInterpolados++;
+      }
     }
+    
     // Calcular direccion rosa basada en la direccion del viento interpolada
     registro.dir_rosa = obtenerDireccionRosa(registro.dir_viento);
     registro.metodoAplicado = metodoUsado;
@@ -318,13 +332,13 @@ export function homogenizarDatos(datosOriginales) {
   const tiempoFin = Date.now();
 
   return {
-    datosProcesados: [...datosProcesados], 
+    datosProcesados,
     estadisticas: {
       totalRegistrosOriginales: datosOriginales.length,
       totalRegistrosProcesados: datosProcesados.length,
-      registrosInterpolados: Math.round(registrosInterpolados / VARIABLES_NUMERICAS.length), 
-      registrosND: Math.ceil(registrosND / VARIABLES_NUMERICAS.length), 
-      tiempoProcesamiento: new Date().getTime() - tiempoInicio,
+      registrosInterpolados: Math.floor(registrosInterpolados / VARIABLES_NUMERICAS.length),
+      registrosND: Math.floor(registrosND / VARIABLES_NUMERICAS.length),
+      tiempoProcesamiento: tiempoFin - tiempoInicio,
     },
   };
 }
